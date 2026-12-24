@@ -1,8 +1,17 @@
+# AEC (CCSDS, GRIB2 template 5.42, packingType grid_ccsds: ECMWF dissemination
+# standard) needs libaec >= 1.0.6: off by default on EL 8 (libaec 1.0.2),
+# where it can be forced with --with aec if a newer libaec-devel is available
+%if 0%{?rhel} == 8
+%bcond_with aec
+%else
+%bcond_without aec
+%endif
+
 %global macrosdir %(d=%{_rpmconfigdir}/macros.d; [ -d $d ] || d=%{_sysconfdir}/rpm; echo $d)
 
 Name:           g2clib
 Version:        2.1.0
-Release:        0%{?dist}
+Release:        1%{?dist}
 Summary:        GRIB2 encoder/decoder and search/indexing routines in C
 
 License:        LicenseRef-Fedora-Public-Domain
@@ -14,6 +23,9 @@ Patch0:         https://github.com/paolo-oliveri/g2clib-rpm/raw/refs/heads/maste
 BuildRequires:  make cmake
 BuildRequires:  gcc
 BuildRequires:  libpng-devel jasper-devel zlib-devel
+%if %{with aec}
+BuildRequires:  libaec-devel >= 1.0.6
+%endif
 
 # Ignore debuginfo
 %global debug_package %{nil}
@@ -33,6 +45,9 @@ Provides:       %{name}-static%{?_isa} = %{version}-%{release}
 Requires:       jasper-devel%{?_isa}
 Requires:       libpng-devel%{?_isa}
 Requires:       zlib-devel%{?_isa}
+%if %{with aec}
+Requires:       libaec-devel%{?_isa}
+%endif
 
 %description    devel
 This library contains "C" decoder/encoder
@@ -49,7 +64,7 @@ developing applications that use %{name}.
 
 %build
 
-%cmake
+%cmake -DUSE_AEC=%{?with_aec:ON}%{!?with_aec:OFF}
 cd redhat-linux-build
 make
 
@@ -74,6 +89,10 @@ echo %%g2clib %g2clib > $RPM_BUILD_ROOT%{macrosdir}/macros.g2clib
 %{macrosdir}/macros.g2clib
 
 %changelog
+* Thu Dec 24 2026 Davide Sacchetti - 2.1.0-1
+- Enable AEC (CCSDS, GRIB2 template 5.42) support: -DUSE_AEC=ON
+  (off by default on EL 8, libaec too old; --with/--without aec)
+
 * Thu May 29 2025 Paolo Oliveri <paul@oliveri.info> - 2.1.0-0
 - Updated to version 2.1.0 and built for fedora 42 and RHEL 10
 
