@@ -1,7 +1,7 @@
 %global macrosdir %(d=%{_rpmconfigdir}/macros.d; [ -d $d ] || d=%{_sysconfdir}/rpm; echo $d)
 
 Name:           g2clib
-Version:        2.1.0
+Version:        2.3.0
 Release:        0%{?dist}
 Summary:        GRIB2 encoder/decoder and search/indexing routines in C
 
@@ -74,6 +74,10 @@ echo %%g2clib %g2clib > $RPM_BUILD_ROOT%{macrosdir}/macros.g2clib
 %{macrosdir}/macros.g2clib
 
 %changelog
+* Sat Dec 26 2026 Paolo Oliveri <paul@oliveri.info> - 2.3.0-0
+- Updated to version 2.3.0
+- Rebuilt for supported RHEL and Fedora distributions
+
 * Thu May 29 2025 Paolo Oliveri <paul@oliveri.info> - 2.1.0-0
 - Updated to version 2.1.0 and built for fedora 42 and RHEL 10
 
